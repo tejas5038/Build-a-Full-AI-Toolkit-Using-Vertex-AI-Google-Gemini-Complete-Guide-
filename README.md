@@ -386,7 +386,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 **Tejas Pravinbhai Patel**
 
 - 💼 Software Development Engineer at Amazon Retail
-- 🔬 IEEE Independent Researcher
 - 📍 Irving, Texas
 - 🔗 LinkedIn: [Your LinkedIn](YOUR_LINKEDIN)
 - 🐦 Twitter: [Your Twitter](YOUR_TWITTER)
