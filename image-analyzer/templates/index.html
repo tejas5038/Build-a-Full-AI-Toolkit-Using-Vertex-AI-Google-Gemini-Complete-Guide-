@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Analyzer - Gemini AI Toolkit</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🖼️ Image Analyzer</h1>
+            <p class="subtitle">Powered by Google Gemini API</p>
+        </header>
+
+        <div class="main-content">
+            <div class="input-section">
+                <h2>Upload Image to Analyze</h2>
+                
+                <div class="file-upload" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                    <div class="upload-icon">📤</div>
+                    <p><strong>Click to upload</strong> or drag and drop</p>
+                    <p class="file-hint">PNG, JPG, GIF up to 10MB</p>
+                </div>
+                
+                <input type="file" id="fileInput" accept="image/*">
+                
+                <div class="preview-container" id="previewContainer" style="display: none;">
+                    <h3>Preview:</h3>
+                    <img id="imagePreview" class="preview-image" alt="Preview">
+                </div>
+                
+                <div class="button-group">
+                    <button onclick="analyzeImage()" class="btn btn-primary" id="analyzeBtn" disabled>
+                        🔍 Full Analysis
+                    </button>
+                    <button onclick="describeImage()" class="btn btn-secondary" id="describeBtn" disabled>
+                        📝 Describe Image
+                    </button>
+                    <button onclick="extractText()" class="btn btn-secondary" id="ocrBtn" disabled>
+                        📄 Extract Text (OCR)
+                    </button>
+                </div>
+
+                <div class="vqa-section" id="vqaSection" style="display: none; margin-top: 20px;">
+                    <h3>Ask a Question About the Image</h3>
+                    <input type="text" id="questionInput" placeholder="e.g., What time of day is this?" style="width: 100%; padding: 10px; margin-bottom: 10px;">
+                    <button onclick="askQuestion()" class="btn btn-secondary">
+                        ❓ Ask Question
+                    </button>
+                </div>
+            </div>
+
+            <div class="results-section">
+                <h2>Results</h2>
+                <div id="loading" class="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Analyzing with Gemini...</p>
+                </div>
+                
+                <div id="results" class="results-container">
+                    <p class="placeholder">Upload an image and click analyze to see results...</p>
+                </div>
+
+                <div id="usage" class="usage-info" style="display: none;">
+                    <h3>API Usage</h3>
+                    <div class="usage-details"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedFile = null;
+
+        // File input handling
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            handleFile(e.target.files[0]);
+        });
+
+        // Drag and drop
+        const dropZone = document.getElementById('dropZone');
+        
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+        
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            handleFile(e.dataTransfer.files[0]);
+        });
+
+        function handleFile(file) {
+            if (!file || !file.type.startsWith('image/')) {
+                alert('Please select a valid image file');
+                return;
+            }
+
+            selectedFile = file;
+
+            // Show preview
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('imagePreview').src = e.target.result;
+                document.getElementById('previewContainer').style.display = 'block';
+                document.getElementById('vqaSection').style.display = 'block';
+                
+                // Enable buttons
+                document.getElementById('analyzeBtn').disabled = false;
+                document.getElementById('describeBtn').disabled = false;
+                document.getElementById('ocrBtn').disabled = false;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').innerHTML = '<p class="placeholder">Analyzing...</p>';
+            document.getElementById('usage').style.display = 'none';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        function displayError(message) {
+            hideLoading();
+            document.getElementById('results').innerHTML = `
+                <div class="error">
+                    <h3>❌ Error</h3>
+                    <p>${message}</p>
+                </div>
+            `;
+        }
+
+        function displayUsage(usage, cost) {
+            if (!usage) return;
+            
+            const usageDiv = document.getElementById('usage');
+            const detailsDiv = usageDiv.querySelector('.usage-details');
+            
+            let html = `<p><strong>Tokens:</strong> ${usage.total_tokens}</p>`;
+            if (cost) {
+                html +=(Number((`<p><strong>Est. Cost:</strong> $${cost.total_cost) ?? 0)).toFixed(6)}</p>`;
+            }
+            
+            detailsDiv.innerHTML = html;
+            usageDiv.style.display = 'block';
+        }
+
+        async function analyzeImage() {
+            if (!selectedFile) {
+                alert('Please select an image first');
+                return;
+            }
+
+            showLoading();
+
+            const formData = new FormData();
+            formData.append('image', selectedFile);
+
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                hideLoading();
+
+                if (data.success) {
+                    const analysis = data.analysis;
+                    
+                    let html = '<div class="analysis-results">';
+                    
+                    // Description
+                    if (analysis.description) {
+                        html += `
+                            <div class="result-card">
+                                <h3>📝 Description</h3>
+                                <p>${analysis.description}</p>
+                            </div>
+                        `;
+                    }
+                    
+                    // Objects
+                    if (analysis.objects && analysis.objects.length > 0) {
+                        html += `
+                            <div class="result-card">
+                                <h3>🎯 Detected Objects</h3>
+                                <div class="entity-list">
+                        `;
+                        analysis.objects.forEach(obj => {
+                            html += `<div class="entity-tag"><span class="entity-text">${obj}</span></div>`;
+                        });
+                        html += '</div></div>';
+                    }
+                    
+                    // Scene
+                    if (analysis.scene) {
+                        html += `
+                            <div class="result-card">
+                                <h3>🏞️ Scene Type</h3>
+                                <p>${analysis.scene}</p>
+                            </div>
+                        `;
+                    }
+                    
+                    // Colors
+                    if (analysis.colors && analysis.colors.length > 0) {
+                        html += `
+                            <div class="result-card">
+                                <h3>🎨 Dominant Colors</h3>
+                                <div class="entity-list">
+                        `;
+                        analysis.colors.forEach(color => {
+                            html += `<div class="entity-tag"><span class="entity-text">${color}</span></div>`;
+                        });
+                        html += '</div></div>';
+                    }
+                    
+                    // Text detected
+                    if (analysis.text_detected) {
+                        html += `
+                            <div class="result-card">
+                                <h3>📄 Text Detected</h3>
+                                <p>${analysis.text_detected}</p>
+                            </div>
+                        `;
+                    }
+                    
+                    // Mood
+                    if (analysis.mood) {
+                        html += `
+                            <div class="result-card">
+                                <h3>😊 Mood/Atmosphere</h3>
+                                <p>${analysis.mood}</p>
+                            </div>
+                        `;
+                    }
+                    
+                    html += '</div>';
+                    
+                    document.getElementById('results').innerHTML = html;
+                    displayUsage(data.usage, data.cost);
+                } else {
+                    displayError(data.error || 'Analysis failed');
+                }
+            } catch (error) {
+                hideLoading();
+                displayError('Network error: ' + error.message);
+            }
+        }
+
+        async function describeImage() {
+            if (!selectedFile) {
+                alert('Please select an image first');
+                return;
+            }
+
+            showLoading();
+
+            const formData = new FormData();
+            formData.append('image', selectedFile);
+
+            try {
+                const response = await fetch('/api/describe', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                hideLoading();
+
+                if (data.success) {
+                    const html = `
+                        <div class="result-card">
+                            <h3>📝 Image Description</h3>
+                            <p class="summary-text">${data.description}</p>
+                        </div>
+                    `;
+                    
+                    document.getElementById('results').innerHTML = html;
+                    displayUsage(data.usage);
+                } else {
+                    displayError(data.error || 'Description failed');
+                }
+            } catch (error) {
+                hideLoading();
+                displayError('Network error: ' + error.message);
+            }
+        }
+
+        async function extractText() {
+            if (!selectedFile) {
+                alert('Please select an image first');
+                return;
+            }
+
+            showLoading();
+
+            const formData = new FormData();
+            formData.append('image', selectedFile);
+
+            try {
+                const response = await fetch('/api/ocr', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                hideLoading();
+
+                if (data.success) {
+                    const ocr = data.ocr;
+                    
+                    let html = `
+                        <div class="result-card">
+                            <h3>📄 Extracted Text (OCR)</h3>
+                    `;
+                    
+                    if (ocr.text && ocr.text.trim()) {
+                        html += `
+                            <p><strong>Text:</strong></p>
+                            <p class="summary-text">${ocr.text}</p>
+                        `;
+                        
+                        if (ocr.language) {
+                            html += `<p><strong>Language:</strong> ${ocr.language}</p>`;
+                        }
+                        if (ocr.confidence) {
+                            html += `<p><strong>Confidence:</strong> ${ocr.confidence}</p>`;
+                        }
+                    } else {
+                        html += `<p>No text detected in the image.</p>`;
+                    }
+                    
+                    html += '</div>';
+                    
+                    document.getElementById('results').innerHTML = html;
+                    displayUsage(data.usage);
+                } else {
+                    displayError(data.error || 'OCR failed');
+                }
+            } catch (error) {
+                hideLoading();
+                displayError('Network error: ' + error.message);
+            }
+        }
+
+        async function askQuestion() {
+            if (!selectedFile) {
+                alert('Please select an image first');
+                return;
+            }
+
+            const question = document.getElementById('questionInput').value.trim();
+            if (!question) {
+                alert('Please enter a question');
+                return;
+            }
+
+            showLoading();
+
+            const formData = new FormData();
+            formData.append('image', selectedFile);
+            formData.append('question', question);
+
+            try {
+                const response = await fetch('/api/question', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                hideLoading();
+
+                if (data.success) {
+                    const html = `
+                        <div class="result-card">
+                            <h3>❓ Question & Answer</h3>
+                            <p><strong>Q:</strong> ${data.question}</p>
+                            <p><strong>A:</strong> ${data.answer}</p>
+                        </div>
+                    `;
+                    
+                    document.getElementById('results').innerHTML = html;
+                    displayUsage(data.usage);
+                } else {
+                    displayError(data.error || 'Question answering failed');
+                }
+            } catch (error) {
+                hideLoading();
+                displayError('Network error: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

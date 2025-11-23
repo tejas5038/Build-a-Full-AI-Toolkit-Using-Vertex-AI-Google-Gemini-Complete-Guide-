@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Analyzer - Gemini AI Toolkit</title>
+      <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📝 Text Analyzer</h1>
+            <p class="subtitle">Powered by Google Gemini API</p>
+        </header>
+
+        <div class="main-content">
+            <div class="input-section">
+                <h2>Enter Text to Analyze</h2>
+                <textarea 
+                    id="textInput" 
+                    placeholder="Enter or paste your text here..."
+                    rows="10"
+                ></textarea>
+                
+                <div class="button-group">
+                    <button onclick="analyzeText()" class="btn btn-primary">
+                        🔍 Full Analysis
+                    </button>
+                    <button onclick="getSentiment()" class="btn btn-secondary">
+                        😊 Sentiment Only
+                    </button>
+                    <button onclick="summarizeText()" class="btn btn-secondary">
+                        📄 Summarize
+                    </button>
+                    <button onclick="extractEntities()" class="btn btn-secondary">
+                        🏷️ Extract Entities
+                    </button>
+                </div>
+
+                <div class="sample-text">
+                    <p><strong>Try a sample:</strong></p>
+                    <button onclick="loadSample()" class="btn-link">Load Sample Text</button>
+                </div>
+            </div>
+
+            <div class="results-section">
+                <h2>Results</h2>
+                <div id="loading" class="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Analyzing with Gemini...</p>
+                </div>
+                
+                <div id="results" class="results-container">
+                    <p class="placeholder">Results will appear here...</p>
+                </div>
+
+                <div id="usage" class="usage-info" style="display: none;">
+                    <h3>API Usage</h3>
+                    <div class="usage-details"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '';
+
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').innerHTML = '<p class="placeholder">Analyzing...</p>';
+            document.getElementById('usage').style.display = 'none';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        function displayError(message) {
+            hideLoading();
+            document.getElementById('results').innerHTML = `
+                <div class="error">
+                    <h3>❌ Error</h3>
+                    <p>${message}</p>
+                </div>
+            `;
+        }
+
+        function displayUsage(usage, cost) {
+            if (!usage) return;
+            
+            const usageDiv = document.getElementById('usage');
+            const detailsDiv = usageDiv.querySelector('.usage-details');
+            
+            let html = `
+                <p><strong>Tokens:</strong> ${usage.total_tokens || usage.total_tokens || 'N/A'}</p>
+            `;
+            
+            if (cost) {
+                html +=(Number((`<p><strong>Est. Cost:</strong> $${cost.total_cost) ?? 0)).toFixed(6)}</p>`;
+            }
+            
+            detailsDiv.innerHTML = html;
+            usageDiv.style.display = 'block';
+        }
+
+        async function analyzeText() {
+            const text = document.getElementById('textInput').value.trim();
+            if (!text) {
+                alert('Please enter some text to analyze');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const response = await fetch(`${API_BASE}/api/analyze`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({text})
+                });
+
+                const data = await response.json();
+                hideLoading();
+
+                if (data.success) {
+                    const analysis = data.analysis;
+                    
+                    let html = '<div class="analysis-results">';
+                    
+                    // Sentiment
+                    if (analysis.sentiment) {
+                        const sentiment = analysis.sentiment;
+                        const emoji = sentiment.label === 'positive' ? '😊' : 
+                                     sentiment.label === 'negative' ? '😞' : '😐';
+                        html += `
+                            <div class="result-card">
+                                <h3>${emoji} Sentiment</h3>
+                                <p><strong>Label:</strong> ${sentiment.label}</p>
+(Number((<p><strong>Score:</strong> ${(sentiment.score * 100)) ?? 0)).toFixed(0)}%</p>
+                            </div>
+                        `;
+                    }
+                    
+                    // Summary
+                    if (analysis.summary) {
+                        html += `
+                            <div class="result-card">
+                                <h3>📝 Summary</h3>
+                                <p>${analysis.summary}</p>
+                            </div>
+                        `;
+                    }
+                    
+                    // Entities
+                    if (analysis.entities && analysis.entities.length > 0) {
+                        html += `
+                            <div class="result-card">
+                                <h3>🏷️ Named Entities</h3>
+                                <div class="entity-list">
+                        `;
+                        analysis.entities.forEach(entity => {
+                            html += `
+                                <div class="entity-tag">
+                                    <span class="entity-text">${entity.text}</span>
+                                    <span class="entity-type">${entity.type}</span>
+                                </div>
+                            `;
+                        });
+                        html += '</div></div>';
+                    }
+                    
+                    // Key Phrases
+                    if (analysis.key_phrases && analysis.key_phrases.length > 0) {
+                        html += `
+                            <div class="result-card">
+                                <h3>💡 Key Phrases</h3>
+                                <ul>
+                        `;
+                        analysis.key_phrases.forEach(phrase => {
+                            html += `<li>${phrase}</li>`;
+                        });
+                        html += '</ul></div>';
+                    }
+                    
+                    // Metadata
+                    html += `
+                        <div class="result-card">
+                            <h3>📊 Metadata</h3>
+                            <p><strong>Language:</strong> ${analysis.language || 'Not detected'}</p>
+                            <p><strong>Word Count:</strong> ${analysis.word_count || 'N/A'}</p>
+                            <p><strong>Readability:</strong> ${analysis.readability || 'N/A'}</p>
+                        </div>
+                    `;
+                    
+                    html += '</div>';
+                    
+                    document.getElementById('results').innerHTML = html;
+                    displayUsage(data.usage, data.cost);
+                } else {
+                    displayError(data.error || 'Analysis failed');
+                }
+            } catch (error) {
+                hideLoading();
+                displayError('Network error: ' + error.message);
+            }
+        }
+
+        async function getSentiment() {
+            const text = document.getElementById('textInput').value.trim();
+            if (!text) {
+                alert('Please enter some text to analyze');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const response = await fetch(`${API_BASE}/api/sentiment`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({text})
+                });
+
+                const data = await response.json();
+                hideLoading();
+
+                if (data.success) {
+                    const sentiment = data.sentiment;
+                    const emoji = sentiment.sentiment === 'positive' ? '😊' : 
+                                 sentiment.sentiment === 'negative' ? '😞' : '😐';
+                    
+                    const html = `
+                        <div class="result-card sentiment-result">
+                            <h3>${emoji} Sentiment Analysis</h3>
+                            <p class="sentiment-label">${sentiment.sentiment.toUpperCase()}</p>
+(Number((<p><strong>Confidence:</strong> ${(sentiment.confidence * 100)) ?? 0)).toFixed(0)}%</p>
+                            <p><strong>Explanation:</strong> ${sentiment.explanation}</p>
+                        </div>
+                    `;
+                    
+                    document.getElementById('results').innerHTML = html;
+                    displayUsage(data.usage);
+                } else {
+                    displayError(data.error || 'Sentiment analysis failed');
+                }
+            } catch (error) {
+                hideLoading();
+                displayError('Network error: ' + error.message);
+            }
+        }
+
+        async function summarizeText() {
+            const text = document.getElementById('textInput').value.trim();
+            if (!text) {
+                alert('Please enter some text to summarize');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const response = await fetch(`${API_BASE}/api/summarize`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({text, max_sentences: 3})
+                });
+
+                const data = await response.json();
+                hideLoading();
+
+                if (data.success) {
+                    const html = `
+                        <div class="result-card">
+                            <h3>📄 Summary</h3>
+                            <p class="summary-text">${data.summary}</p>
+                        </div>
+                    `;
+                    
+                    document.getElementById('results').innerHTML = html;
+                    displayUsage(data.usage);
+                } else {
+                    displayError(data.error || 'Summarization failed');
+                }
+            } catch (error) {
+                hideLoading();
+                displayError('Network error: ' + error.message);
+            }
+        }
+
+        async function extractEntities() {
+            const text = document.getElementById('textInput').value.trim();
+            if (!text) {
+                alert('Please enter some text to analyze');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const response = await fetch(`${API_BASE}/api/entities`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({text})
+                });
+
+                const data = await response.json();
+                hideLoading();
+
+                if (data.success && data.entities.length > 0) {
+                    let html = `
+                        <div class="result-card">
+                            <h3>🏷️ Named Entities</h3>
+                            <div class="entity-list">
+                    `;
+                    
+                    data.entities.forEach(entity => {
+                        html += `
+                            <div class="entity-card">
+                                <h4>${entity.text}</h4>
+                                <p><strong>Type:</strong> ${entity.type}</p>
+                                <p><strong>Context:</strong> ${entity.context}</p>
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div></div>';
+                    
+                    document.getElementById('results').innerHTML = html;
+                    displayUsage(data.usage);
+                } else {
+                    displayError('No entities found or extraction failed');
+                }
+            } catch (error) {
+                hideLoading();
+                displayError('Network error: ' + error.message);
+            }
+        }
+
+        function loadSample() {
+            const sampleText = `Google Cloud's Vertex AI platform is revolutionizing how businesses deploy machine learning models. Companies like Spotify and PayPal are using it to build intelligent applications that serve millions of users daily. The platform combines pre-trained models with custom training capabilities, making it accessible to both beginners and experts. With features like AutoML and managed notebooks, teams can go from idea to production in weeks instead of months.`;
+            
+            document.getElementById('textInput').value = sampleText;
+        }
+    </script>
+    <script src="/static/script.js"></script>
+</body>
+</html>
