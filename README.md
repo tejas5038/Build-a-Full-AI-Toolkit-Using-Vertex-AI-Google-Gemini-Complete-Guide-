@@ -1,276 +1,173 @@
-# 🚀 Gemini AI Toolkit - Complete Tutorial
+# Gemini AI Toolkit on Google Cloud
 
-[![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)](https://www.python.org/downloads/)
-[![Google Cloud](https://img.shields.io/badge/Google%20Cloud-Vertex%20AI-4285F4.svg)](https://cloud.google.com/vertex-ai)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![YouTube](https://img.shields.io/badge/YouTube-Tutorial-red.svg)](YOUR_YOUTUBE_LINK)
+A practical collection of **three end-to-end AI applications** built with **Google Gemini on Vertex AI**, Flask, Docker, and Cloud Run deployment patterns.
 
-A comprehensive toolkit showcasing three production-ready AI applications built with Google's Gemini API. This repository accompanies the full YouTube tutorial series.
+The goal of this repository is to show how the same Gemini foundation can support different developer use cases: text intelligence, multimodal image understanding, and AI-assisted code review.
 
-## 🎯 What You'll Build
+## Google technology focus
 
-This repository contains **three complete AI applications**:
+- **Gemini on Vertex AI** for generative and multimodal AI
+- **Google Cloud Run** for serverless deployment
+- **Google Cloud authentication** for local and deployed environments
+- **Cloud-native application design** using containerized services
 
-1. **📝 Text Analyzer** - Intelligent text analysis with sentiment detection, entity extraction, and summarization
-2. **🖼️ Image Analyzer** - Multi-modal image understanding with object detection, OCR, and visual Q&A
-3. **💻 Code Reviewer** - AI-powered code review with bug detection, security analysis, and improvement suggestions
+## Included applications
 
-## ✨ Features
+| Application | What it demonstrates |
+|---|---|
+| **Text Analyzer** | Sentiment, summarization, entity/key-phrase extraction, language detection, and categorization |
+| **Image Analyzer** | Multimodal image understanding, OCR-style extraction, scene interpretation, and visual Q&A |
+| **Code Reviewer** | AI-assisted bug detection, security review, explanation, and optimization suggestions |
 
-- ✅ Production-ready code with error handling
-- ✅ Modern REST APIs built with Flask
-- ✅ Docker support for easy deployment
-- ✅ Comprehensive documentation
-- ✅ Unit tests included
-- ✅ Deploy to Google Cloud Run
-- ✅ Cost tracking and optimization
-- ✅ Beautiful web interfaces
+## Architecture
 
-## 🏗️ Architecture
-
-```
-┌─────────────────┐
-│   Web Client    │
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│   Flask API     │
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│  Gemini API     │
-│  (Vertex AI)    │
-└─────────────────┘
+```text
+Web Client
+   ↓
+Flask REST API
+   ↓
+Gemini on Vertex AI
+   ↓
+Structured application response
+   ↓
+Cloud Run deployment
 ```
 
-## 📋 Prerequisites
+Each application is intentionally separated so developers can study, run, and deploy one use case at a time.
 
-- **GCP Account** - [Sign up here](https://cloud.google.com/free) (Free tier available)
-- **Python 3.9+** - [Download](https://www.python.org/downloads/)
-- **Git** - [Download](https://git-scm.com/downloads)
-- **Basic Python knowledge**
-- **Understanding of REST APIs**
+## Repository structure
 
-## 🚀 Quick Start
+```text
+gemini-ai-toolkit/
+├── text-analyzer/
+│   ├── app.py
+│   ├── gemini_client.py
+│   ├── templates/
+│   └── static/
+├── image-analyzer/
+│   ├── app.py
+│   ├── gemini_client.py
+│   ├── templates/
+│   └── static/
+├── code-reviewer/
+│   ├── app.py
+│   ├── gemini_client.py
+│   ├── templates/
+│   └── static/
+├── shared/
+├── deployment/
+├── docs/
+├── tests/
+├── requirements.txt
+└── README.md
+```
 
-### 1. Clone the Repository
+## Quick start
+
+### 1. Clone
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/gemini-ai-toolkit.git
-cd gemini-ai-toolkit
+git clone https://github.com/tejas5038/Build-a-Full-AI-Toolkit-Using-Vertex-AI-Google-Gemini-Complete-Guide-.git
+cd Build-a-Full-AI-Toolkit-Using-Vertex-AI-Google-Gemini-Complete-Guide-
 ```
 
-### 2. Set Up Google Cloud
+### 2. Create a Python environment
 
 ```bash
-# Install gcloud CLI
-# Visit: https://cloud.google.com/sdk/docs/install
-
-# Login to GCP
-gcloud auth login
-
-# Set your project
-gcloud config set project YOUR_PROJECT_ID
-
-# Enable required APIs
-gcloud services enable aiplatform.googleapis.com
-gcloud services enable run.googleapis.com
-
-# Set application default credentials
-gcloud auth application-default login
-```
-
-### 3. Install Dependencies
-
-```bash
-# Create virtual environment
 python -m venv venv
-
-# Activate virtual environment
-# On macOS/Linux:
 source venv/bin/activate
-# On Windows:
-venv\Scripts\activate
-
-# Install requirements
 pip install -r requirements.txt
 ```
 
-### 4. Configure Environment
+On Windows:
 
-```bash
-# Copy environment template
-cp .env.example .env
-
-# Edit .env with your settings
-# Add your GCP project ID
+```powershell
+venv\Scripts\activate
 ```
 
-### 5. Run the Applications
+### 3. Configure Google Cloud
+
+Authenticate and select your project:
 
 ```bash
-# Run Text Analyzer
+gcloud auth login
+gcloud auth application-default login
+gcloud config set project YOUR_PROJECT_ID
+```
+
+Enable the services required by the applications:
+
+```bash
+gcloud services enable aiplatform.googleapis.com
+gcloud services enable run.googleapis.com
+```
+
+Create your local environment configuration from the provided example file and supply your project-specific values.
+
+### 4. Run an application
+
+Text Analyzer:
+
+```bash
 cd text-analyzer
 python app.py
-# Visit: http://localhost:5001
+```
 
-# Run Image Analyzer
+Image Analyzer:
+
+```bash
 cd image-analyzer
 python app.py
-# Visit: http://localhost:5002
+```
 
-# Run Code Reviewer
+Code Reviewer:
+
+```bash
 cd code-reviewer
 python app.py
-# Visit: http://localhost:5003
 ```
 
-## 📁 Project Structure
+## Application details
 
-```
-gemini-ai-toolkit/
-├── README.md                      # This file
-├── LICENSE                        # MIT License
-├── requirements.txt               # Python dependencies
-├── .env.example                   # Environment variables template
-├── .gitignore                     # Git ignore rules
-│
-├── text-analyzer/                 # Text analysis application
-│   ├── app.py                     # Flask application
-│   ├── gemini_client.py           # Gemini API client
-│   ├── templates/                 # HTML templates
-│   │   └── index.html
-│   └── static/                    # CSS, JS, images
-│       └── style.css
-│
-├── image-analyzer/                # Image analysis application
-│   ├── app.py                     # Flask application
-│   ├── gemini_client.py           # Gemini API client
-│   ├── templates/
-│   │   └── index.html
-│   └── static/
-│       └── style.css
-│
-├── code-reviewer/                 # Code review application
-│   ├── app.py                     # Flask application
-│   ├── gemini_client.py           # Gemini API client
-│   ├── templates/
-│   │   └── index.html
-│   └── static/
-│       └── style.css
-│
-├── shared/                        # Shared utilities
-│   ├── __init__.py
-│   ├── config.py                  # Configuration management
-│   └── utils.py                   # Helper functions
-│
-├── deployment/                    # Deployment configurations
-│   ├── Dockerfile.text
-│   ├── Dockerfile.image
-│   ├── Dockerfile.code
-│   └── cloudbuild.yaml
-│
-├── docs/                          # Documentation
-│   ├── setup-guide.md
-│   ├── api-reference.md
-│   └── deployment.md
-│
-└── tests/                         # Unit tests
-    ├── test_text_analyzer.py
-    ├── test_image_analyzer.py
-    └── test_code_reviewer.py
-```
+### Text Analyzer
 
-## 🎬 Video Tutorial
+Demonstrates Gemini-based language analysis through focused REST endpoints for tasks such as sentiment analysis, summarization, and structured text understanding.
 
-Watch the complete tutorial series on YouTube:
+Example request:
 
-📺 **[Full Tutorial Playlist](YOUR_YOUTUBE_PLAYLIST_LINK)**
-
-### Episode Breakdown:
-- **Part 1**: Introduction & Setup (10 min)
-- **Part 2**: Building Text Analyzer (12 min)
-- **Part 3**: Building Image Analyzer (12 min)
-- **Part 4**: Building Code Reviewer (12 min)
-- **Part 5**: Deployment to Cloud Run (8 min)
-
-## 💻 Application Details
-
-### 1. Text Analyzer
-
-Analyzes text using Gemini's language understanding:
-
-**Features:**
-- Sentiment analysis (positive/negative/neutral)
-- Named entity recognition (people, places, organizations)
-- Key phrase extraction
-- Text summarization
-- Language detection
-- Content categorization
-
-**API Endpoints:**
-- `POST /analyze` - Analyze text
-- `POST /sentiment` - Get sentiment only
-- `POST /summarize` - Summarize text
-
-**Example:**
 ```python
 import requests
 
-response = requests.post('http://localhost:5001/analyze', 
-    json={'text': 'Your text here'})
+response = requests.post(
+    "http://localhost:5001/analyze",
+    json={"text": "Google Cloud makes it easy to deploy AI services."},
+)
 print(response.json())
 ```
 
-### 2. Image Analyzer
+### Image Analyzer
 
-Multi-modal image understanding with Gemini:
+Demonstrates multimodal Gemini workflows for image description, visual questions, scene understanding, and text extraction from images.
 
-**Features:**
-- Object detection and labeling
-- Scene understanding
-- OCR (text extraction)
-- Image description generation
-- Visual question answering
-- Content moderation
+Example request:
 
-**API Endpoints:**
-- `POST /analyze` - Analyze image
-- `POST /describe` - Generate description
-- `POST /ocr` - Extract text
-- `POST /question` - Visual Q&A
-
-**Example:**
 ```python
 import requests
 
-with open('image.jpg', 'rb') as f:
-    response = requests.post('http://localhost:5002/analyze',
-        files={'image': f})
+with open("image.jpg", "rb") as image:
+    response = requests.post(
+        "http://localhost:5002/analyze",
+        files={"image": image},
+    )
 print(response.json())
 ```
 
-### 3. Code Reviewer
+### Code Reviewer
 
-AI-powered code analysis and review:
+Demonstrates how Gemini can be integrated into a developer workflow for code explanation, bug analysis, security-oriented review, and optimization suggestions.
 
-**Features:**
-- Bug detection
-- Security vulnerability scanning
-- Code quality assessment
-- Performance optimization suggestions
-- Best practice recommendations
-- Documentation generation
+Example request:
 
-**API Endpoints:**
-- `POST /review` - Complete code review
-- `POST /security` - Security analysis
-- `POST /optimize` - Optimization suggestions
-- `POST /explain` - Code explanation
-
-**Example:**
 ```python
 import requests
 
@@ -278,131 +175,86 @@ code = """
 def factorial(n):
     if n == 0:
         return 1
-    return n * factorial(n-1)
+    return n * factorial(n - 1)
 """
 
-response = requests.post('http://localhost:5003/review',
-    json={'code': code, 'language': 'python'})
+response = requests.post(
+    "http://localhost:5003/review",
+    json={"code": code, "language": "python"},
+)
 print(response.json())
 ```
 
-## 🚢 Deployment
+## Deploy to Cloud Run
 
-### Deploy to Google Cloud Run
-
-Each application can be deployed independently:
+Each service can be deployed independently. For example:
 
 ```bash
-# Deploy Text Analyzer
 cd text-analyzer
 gcloud run deploy text-analyzer \
-    --source . \
-    --region us-central1 \
-    --allow-unauthenticated
-
-# Deploy Image Analyzer
-cd image-analyzer
-gcloud run deploy image-analyzer \
-    --source . \
-    --region us-central1 \
-    --allow-unauthenticated
-
-# Deploy Code Reviewer
-cd code-reviewer
-gcloud run deploy code-reviewer \
-    --source . \
-    --region us-central1 \
-    --allow-unauthenticated
+  --source . \
+  --region us-central1 \
+  --allow-unauthenticated
 ```
 
-Detailed deployment instructions: [docs/deployment.md](docs/deployment.md)
+Repeat the same pattern for the other applications after configuring the environment they require.
 
-## 📊 Cost Estimation
+For production use, review authentication, authorization, secrets management, observability, quotas, model configuration, and rate limiting before exposing any endpoint publicly.
 
-Based on Gemini 1.5 Flash pricing:
+## Testing
 
-| Application | Cost per 1K requests* | Monthly (10K req) |
-|-------------|----------------------|-------------------|
-| Text Analyzer | ~$0.15 | ~$1.50 |
-| Image Analyzer | ~$0.30 | ~$3.00 |
-| Code Reviewer | ~$0.20 | ~$2.00 |
-
-*Estimates based on average token usage. Actual costs may vary.
-
-**Tips to minimize costs:**
-- Use Gemini Flash instead of Pro
-- Implement response caching
-- Optimize prompt length
-- Set reasonable token limits
-
-## 🧪 Testing
-
-Run the test suite:
+Run the repository test suite with:
 
 ```bash
-# Install test dependencies
-pip install pytest pytest-cov
-
-# Run all tests
 pytest tests/ -v
+```
 
-# Run with coverage
+For coverage reporting:
+
+```bash
 pytest tests/ --cov=. --cov-report=html
 ```
 
-## 🛡️ Security Best Practices
+## Security and engineering considerations
 
-- ✅ Never commit API keys or credentials
-- ✅ Use environment variables for configuration
-- ✅ Implement rate limiting in production
-- ✅ Validate and sanitize all inputs
-- ✅ Use HTTPS in production
-- ✅ Implement proper error handling
-- ✅ Add authentication for production deployments
+The repository is structured around practices that matter when moving AI demos toward real applications:
 
-## 📚 Additional Resources
+- keep credentials and API secrets outside source control
+- validate and sanitize external input
+- add authentication for non-public workloads
+- use HTTPS and managed cloud identity in deployment
+- enforce reasonable token and request limits
+- add rate limiting and observability before production use
+- test model-dependent workflows as application behavior evolves
 
-- [Gemini API Documentation](https://cloud.google.com/vertex-ai/docs/generative-ai/model-reference/gemini)
-- [Vertex AI Python SDK](https://cloud.google.com/python/docs/reference/aiplatform/latest)
-- [Google Cloud Run Documentation](https://cloud.google.com/run/docs)
-- [Flask Documentation](https://flask.palletsprojects.com/)
+## Developer education use
 
-## 🤝 Contributing
+The toolkit is suitable for:
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+- Gemini and Vertex AI workshops
+- Google Cloud demos
+- hands-on developer sessions
+- multimodal AI tutorials
+- AI application architecture discussions
+- Cloud Run deployment walkthroughs
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+## Selected upstream open-source contributions
 
-## 📝 License
+I also contribute to open-source projects in the Google ecosystem:
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+- [Google Magika — PR #1443](https://github.com/google/magika/pull/1443) — merged upstream
+- [Google Highway — PR #3361](https://github.com/google/highway/pull/3361) — merged upstream
 
-## 👨‍💻 Author
+## Author
 
-**Tejas Pravinbhai Patel**
+**Tejas Pravinbhai Patel**  
+Software Development Engineer | AI, distributed systems, and cloud engineering  
+GitHub: [@tejas5038](https://github.com/tejas5038)
 
-- 💼 Software Development Engineer at Amazon Retail
-- 📍 Irving, Texas
-- 🔗 LinkedIn: [Your LinkedIn](YOUR_LINKEDIN)
-- 🐦 Twitter: [Your Twitter](YOUR_TWITTER)
-- 📧 Email: your.email@example.com
+## Contributing
 
-## 🙏 Acknowledgments
+Issues and pull requests that improve the examples, documentation, tests, or developer experience are welcome.
 
-- Google Cloud for Vertex AI and Gemini API
-- The open-source community
-- All contributors and supporters
+## License
 
-## ⭐ Star History
-
-If you find this project helpful, please consider giving it a star ⭐
-
----
-
-**Built with ❤️ using Google Gemini API**
-
-**#GoogleCloud #Gemini #AI #MachineLearning #Python #Flask #Tutorial**
+MIT
